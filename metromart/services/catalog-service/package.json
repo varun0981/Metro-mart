@@ -1,0 +1,21 @@
+{
+  "name": "metromart-catalog-service",
+  "version": "1.0.0",
+  "description": "MetroMart product catalog, categories, search, and Redis-cached inventory microservice",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "pg": "^8.13.1",
+    "redis": "^4.7.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

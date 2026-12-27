@@ -1,0 +1,20 @@
+{
+  "name": "metromart-notification-worker",
+  "version": "1.0.0",
+  "description": "MetroMart RabbitMQ consumer worker for order confirmation emails and delivery alerts",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "dependencies": {
+    "amqplib": "^0.10.5",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

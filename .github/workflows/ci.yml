@@ -1,0 +1,84 @@
+name: MetroMart CI (Build, Test & Docker Package)
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    name: Build & Test (${{ matrix.service }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service:
+          - frontend
+          - services/api-gateway
+          - services/auth-service
+          - services/cart-service
+          - services/catalog-service
+          - services/order-service
+          - services/payment-service
+          - services/notification-worker
+
+    defaults:
+      run:
+        working-directory: metromart/${{ matrix.service }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: metromart/${{ matrix.service }}/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build (frontend) / Syntax check (services)
+        run: |
+          if [ "${{ matrix.service }}" = "frontend" ]; then
+            npm run build
+          else
+            npm run build --if-present
+            npm test --if-present
+          fi
+
+  docker-package:
+    name: Docker Build (${{ matrix.service }})
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service:
+          - frontend
+          - services/api-gateway
+          - services/auth-service
+          - services/cart-service
+          - services/catalog-service
+          - services/order-service
+          - services/payment-service
+          - services/notification-worker
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build Docker image
+        uses: docker/build-push-action@v7
+        with:
+          context: ./metromart/${{ matrix.service }}
+          push: false
+          tags: metromart-${{ matrix.service }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
