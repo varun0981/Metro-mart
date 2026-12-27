@@ -2,9 +2,9 @@ name: MetroMart CI (Build, Test & Docker Package)
 
 on:
   push:
-    branches: [main, develop]
+    branches: [dev, stage, main]
   pull_request:
-    branches: [main]
+    branches: [dev, stage, main]
 
 jobs:
   build-and-test:
