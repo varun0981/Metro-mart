@@ -7,6 +7,8 @@ import {
   Truck,
   SearchX,
   RefreshCw,
+  Wheat,
+  ArrowRight,
 } from 'lucide-react';
 import { api } from './api/client';
 import { useAuth } from './context/AuthContext';
@@ -73,7 +75,7 @@ export default function App() {
         sort: sortBy,
         organic: organicOnly || undefined,
         sale: saleOnly || undefined,
-        limit: 60,
+        limit: 100,
       });
       setProducts(data.products || []);
     } catch (err) {
@@ -153,6 +155,12 @@ export default function App() {
                         Shop Fresh Produce
                       </button>
                       <button
+                        onClick={() => setSelectedCategory('biscuits')}
+                        className="px-5 py-2.5 rounded-full bg-emerald-900/40 hover:bg-emerald-900/60 border border-white/25 text-white font-bold text-sm transition-all"
+                      >
+                        Explore Biscuits
+                      </button>
+                      <button
                         onClick={() => setSaleOnly(true)}
                         className="px-5 py-2.5 rounded-full bg-emerald-900/40 hover:bg-emerald-900/60 border border-white/25 text-white font-bold text-sm transition-all"
                       >
@@ -181,6 +189,46 @@ export default function App() {
                 </div>
               </section>
             )}
+
+            {/* Featured Biscuits Section on Unfiltered Homepage */}
+            {!loading && !loadError && !hasFilters && products.some((p) => p.categorySlug === 'biscuits') && (() => {
+              const biscuitItems = products.filter((p) => p.categorySlug === 'biscuits');
+              return (
+                <section className="mb-10 rounded-3xl bg-amber-50/70 border border-amber-200/70 p-5 sm:p-6">
+                  <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center">
+                        <Wheat className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <h2 className="text-lg sm:text-xl font-extrabold text-slate-900">
+                          Biscuits &amp; Tea-Time Favorites
+                        </h2>
+                        <p className="text-xs text-slate-600">
+                          Digestives, cream sandwiches, crunchy cookies &amp; savory crackers
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => setSelectedCategory('biscuits')}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-amber-200 hover:border-emerald-400 hover:text-emerald-700 text-xs font-bold text-slate-800 shadow-sm transition-all"
+                    >
+                      <span>View all {biscuitItems.length} Biscuits</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {biscuitItems.slice(0, 4).map((product) => (
+                      <ProductCard
+                        key={`featured-${product.id}`}
+                        product={product}
+                        onSelect={setSelectedProduct}
+                      />
+                    ))}
+                  </div>
+                </section>
+              );
+            })()}
 
             {/* Toolbar */}
             <div className="flex flex-wrap items-center justify-between gap-3 mb-5">

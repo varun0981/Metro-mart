@@ -86,7 +86,7 @@ async function initDatabase() {
       const res = await client.query(
         `INSERT INTO categories (slug, name, description, icon, sort_order)
          VALUES ($1, $2, $3, $4, $5)
-         ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name, description = EXCLUDED.description, sort_order = EXCLUDED.sort_order
+         ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name, description = EXCLUDED.description, icon = EXCLUDED.icon, sort_order = EXCLUDED.sort_order
          RETURNING id, slug`,
         [cat.slug, cat.name, cat.description, cat.icon, cat.sortOrder]
       );
