@@ -1,0 +1,81 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment-service
+  namespace: metromart
+  labels:
+    app: payment-service
+    project: metromart
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payment-service
+      project: metromart
+  template:
+    metadata:
+      labels:
+        app: payment-service
+        project: metromart
+    spec:
+      containers:
+        - name: payment-service
+          image: metromart-payment-service:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 3005
+          envFrom:
+            - configMapRef:
+                name: metromart-config
+            - secretRef:
+                name: metromart-secret
+          env:
+            - name: PORT
+              value: "3005"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: metromart-secret
+                  key: PAYMENT_DATABASE_URL
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 300m
+              memory: 256Mi
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3005
+            initialDelaySeconds: 15
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 3005
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payment-service
+  namespace: metromart
+  labels:
+    app: payment-service
+    project: metromart
+spec:
+  type: ClusterIP
+  selector:
+    app: payment-service
+    project: metromart
+  ports:
+    - name: http
+      port: 3005
+      targetPort: 3005

@@ -1,0 +1,86 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalog-service
+  namespace: metromart
+  labels:
+    app: catalog-service
+    project: metromart
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: catalog-service
+      project: metromart
+  template:
+    metadata:
+      labels:
+        app: catalog-service
+        project: metromart
+    spec:
+      containers:
+        - name: catalog-service
+          image: metromart-catalog-service:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 3002
+          envFrom:
+            - configMapRef:
+                name: metromart-config
+            - secretRef:
+                name: metromart-secret
+          env:
+            - name: PORT
+              value: "3002"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: metromart-secret
+                  key: CATALOG_DATABASE_URL
+            - name: CACHE_TTL_SECONDS
+              valueFrom:
+                configMapKeyRef:
+                  name: metromart-config
+                  key: CATALOG_CACHE_TTL_SECONDS
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3002
+            initialDelaySeconds: 15
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 3002
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalog-service
+  namespace: metromart
+  labels:
+    app: catalog-service
+    project: metromart
+spec:
+  type: ClusterIP
+  selector:
+    app: catalog-service
+    project: metromart
+  ports:
+    - name: http
+      port: 3002
+      targetPort: 3002

@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: metromart
+  labels:
+    app: frontend
+    project: metromart
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: frontend
+      project: metromart
+  template:
+    metadata:
+      labels:
+        app: frontend
+        project: metromart
+    spec:
+      containers:
+        - name: frontend
+          image: metromart-frontend:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 80
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 80
+            initialDelaySeconds: 10
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  namespace: metromart
+  labels:
+    app: frontend
+    project: metromart
+spec:
+  type: ClusterIP
+  selector:
+    app: frontend
+    project: metromart
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80

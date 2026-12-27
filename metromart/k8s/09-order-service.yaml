@@ -1,0 +1,81 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-service
+  namespace: metromart
+  labels:
+    app: order-service
+    project: metromart
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: order-service
+      project: metromart
+  template:
+    metadata:
+      labels:
+        app: order-service
+        project: metromart
+    spec:
+      containers:
+        - name: order-service
+          image: metromart-order-service:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 3004
+          envFrom:
+            - configMapRef:
+                name: metromart-config
+            - secretRef:
+                name: metromart-secret
+          env:
+            - name: PORT
+              value: "3004"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: metromart-secret
+                  key: ORDER_DATABASE_URL
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3004
+            initialDelaySeconds: 15
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 3004
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: order-service
+  namespace: metromart
+  labels:
+    app: order-service
+    project: metromart
+spec:
+  type: ClusterIP
+  selector:
+    app: order-service
+    project: metromart
+  ports:
+    - name: http
+      port: 3004
+      targetPort: 3004

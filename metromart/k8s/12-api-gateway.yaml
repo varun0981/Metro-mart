@@ -1,0 +1,76 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-gateway
+  namespace: metromart
+  labels:
+    app: api-gateway
+    project: metromart
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: api-gateway
+      project: metromart
+  template:
+    metadata:
+      labels:
+        app: api-gateway
+        project: metromart
+    spec:
+      containers:
+        - name: api-gateway
+          image: metromart-api-gateway:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: metromart-config
+            - secretRef:
+                name: metromart-secret
+          env:
+            - name: PORT
+              value: "8000"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8000
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-gateway
+  namespace: metromart
+  labels:
+    app: api-gateway
+    project: metromart
+spec:
+  type: ClusterIP
+  selector:
+    app: api-gateway
+    project: metromart
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000

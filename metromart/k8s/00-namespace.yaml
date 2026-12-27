@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: metromart
+  labels:
+    app: metromart
+    project: metromart

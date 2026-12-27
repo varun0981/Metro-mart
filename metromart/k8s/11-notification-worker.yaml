@@ -1,0 +1,76 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notification-worker
+  namespace: metromart
+  labels:
+    app: notification-worker
+    project: metromart
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: notification-worker
+      project: metromart
+  template:
+    metadata:
+      labels:
+        app: notification-worker
+        project: metromart
+    spec:
+      containers:
+        - name: notification-worker
+          image: metromart-notification-worker:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 3006
+          envFrom:
+            - configMapRef:
+                name: metromart-config
+            - secretRef:
+                name: metromart-secret
+          env:
+            - name: PORT
+              value: "3006"
+          resources:
+            requests:
+              cpu: 50m
+              memory: 96Mi
+            limits:
+              cpu: 250m
+              memory: 192Mi
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3006
+            initialDelaySeconds: 15
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 3006
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: notification-worker
+  namespace: metromart
+  labels:
+    app: notification-worker
+    project: metromart
+spec:
+  type: ClusterIP
+  selector:
+    app: notification-worker
+    project: metromart
+  ports:
+    - name: http
+      port: 3006
+      targetPort: 3006
